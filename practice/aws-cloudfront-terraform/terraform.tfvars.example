@@ -1,4 +1,0 @@
-aws_region              = "us-west-2"
-project_name            = "sid-cloudfront-lab"
-bucket_prefix           = "sid-cloudfront-practice"
-cloudfront_price_class  = "PriceClass_100"
