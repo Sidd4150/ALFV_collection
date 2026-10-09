@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -13,9 +13,30 @@ export default function ResetPasswordPage() {
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    async function checkSession() {
+      try {
+        const { data: { user }, error } = await createClient().auth.getUser()
+        if (!active) return
+        if (error || !user) {
+          setError('Verify your reset code before setting a new password.')
+          return
+        }
+        setReady(true)
+      } catch {
+        if (active) setError('Unable to check your session. Please reload and try again.')
+      }
+    }
+    void checkSession()
+    return () => { active = false }
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!ready || loading) return
     setError('')
 
     if (password !== confirm) {
@@ -28,15 +49,15 @@ export default function ResetPasswordPage() {
     }
 
     setLoading(true)
-    const supabase = createClient()
-    const { error } = await supabase.auth.updateUser({ password })
-
-    if (error) {
-      setError(error.message)
-      setLoading(false)
-    } else {
+    try {
+      const { error } = await createClient().auth.updateUser({ password })
+      if (error) throw error
       router.push('/')
       router.refresh()
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to update your password. Please try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -58,6 +79,9 @@ export default function ResetPasswordPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="new-password"
+              aria-label="New password"
+              minLength={6}
+              disabled={!ready || loading}
             />
             <Input
               type="password"
@@ -66,17 +90,23 @@ export default function ResetPasswordPage() {
               onChange={(e) => setConfirm(e.target.value)}
               required
               autoComplete="new-password"
+              aria-label="Confirm new password"
+              minLength={6}
+              disabled={!ready || loading}
             />
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
             <Button
               type="submit"
               className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold"
-              disabled={loading}
+              disabled={!ready || loading}
             >
               {loading ? 'Updating…' : 'Update Password'}
             </Button>
           </form>
         </div>
+        <p className="text-center text-sm mt-4">
+          <Link href="/auth/forgot-password" className="text-orange-500 hover:underline">Request a new reset code</Link>
+        </p>
       </div>
     </div>
   )

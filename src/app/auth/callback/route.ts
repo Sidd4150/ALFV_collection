@@ -1,3 +1,4 @@
+import { safeRedirect } from '@/lib/redirect'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse, type NextRequest } from 'next/server'
@@ -9,7 +10,7 @@ export async function GET(request: NextRequest) {
   const token_hash = requestUrl.searchParams.get('token_hash')
   const type = requestUrl.searchParams.get('type') as EmailOtpType | null
   const rawRedirect = requestUrl.searchParams.get('redirectTo') ?? '/collection'
-  const redirectTo = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/collection'
+  const redirectTo = safeRedirect(rawRedirect)
 
   const cookieStore = await cookies()
   const supabase = createServerClient(
@@ -31,8 +32,9 @@ export async function GET(request: NextRequest) {
     // Email OTP flow (email confirmation, magic link)
     const { error } = await supabase.auth.verifyOtp({ type, token_hash })
     if (!error) {
-      const dest = type === 'recovery' ? '/auth/reset-password' : `${redirectTo}?welcome=1`
-      return NextResponse.redirect(new URL(dest, requestUrl.origin))
+      const dest = new URL(type === 'recovery' ? '/auth/reset-password' : redirectTo, requestUrl.origin)
+      if (type !== 'recovery') dest.searchParams.set('welcome', '1')
+      return NextResponse.redirect(dest)
     }
   } else if (code) {
     // PKCE flow (OAuth, some email flows)

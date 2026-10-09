@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { isAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { AddFigureForm } from '@/components/admin/AddFigureForm'
 import { RescrapeLowPricesButton } from '@/components/admin/RescrapeLowPricesButton'
@@ -11,9 +11,7 @@ import { AdminFigureList } from '@/components/admin/AdminFigureList'
 
 async function AdminContent() {
   await connection()
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user || user.email !== process.env.ADMIN_EMAIL) redirect('/auth/login')
+  if (!await isAdmin()) redirect('/auth/login')
 
   const [pendingSubmissions, figures, priceCount] = await Promise.all([
     prisma.figureSubmission.findMany({

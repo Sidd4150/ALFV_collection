@@ -1,3 +1,4 @@
+import { collectionHistory } from '@/lib/collection-value'
 import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
@@ -24,11 +25,13 @@ async function CollectionContent({ searchParams }: { searchParams: Promise<{ wel
   }) : []
 
   const owned = entries.filter((e) => e.status === 'OWNED')
+  const forSale = entries.filter((e) => e.status === 'FOR_SALE')
+  const quantities = new Map([...owned, ...forSale].map((e) => [e.figureId, e.quantity]))
   const wishlist = entries.filter((e) => e.status === 'WISHLIST')
 
   const displayName = user.user_metadata?.username ?? user.email?.split('@')[0] ?? 'Collector'
 
-  const ownedFigureIds = owned.map((e) => e.figureId)
+  const ownedFigureIds = [...quantities.keys()]
 
   // Fetch market price snapshots for owned figures
   const snapshots = ownedFigureIds.length > 0
@@ -39,22 +42,7 @@ async function CollectionContent({ searchParams }: { searchParams: Promise<{ wel
       })
     : []
 
-  // Group snapshots by month, carry forward each figure's latest price
-  const snapByMonth = new Map<string, Map<string, number>>()
-  for (const s of snapshots) {
-    const month = s.snapshotAt.toISOString().slice(0, 7)
-    if (!snapByMonth.has(month)) snapByMonth.set(month, new Map())
-    snapByMonth.get(month)!.set(s.figureId, s.marketPrice)
-  }
-  const sortedMonths = Array.from(snapByMonth.keys()).sort()
-  const lastKnown = new Map<string, number>()
-  const chartSales = sortedMonths.map((month) => {
-    for (const [figureId, price] of snapByMonth.get(month)!) {
-      lastKnown.set(figureId, price)
-    }
-    const total = Array.from(lastKnown.values()).reduce((sum, v) => sum + v, 0)
-    return { price: Math.round(total * 100) / 100, saleDate: `${month}-01` }
-  })
+  const { samples: chartSales, prices: lastKnown } = collectionHistory(snapshots, quantities)
 
   // Market value = latest snapshot total (same as chart's last data point)
   const marketValue = chartSales.length > 0 ? chartSales[chartSales.length - 1].price : 0
@@ -88,6 +76,7 @@ async function CollectionContent({ searchParams }: { searchParams: Promise<{ wel
         <div className="flex flex-wrap justify-center gap-4 mb-6">
           {[
             { label: 'Owned', value: owned.length, color: 'text-green-500' },
+            { label: 'For Sale', value: forSale.length, color: 'text-blue-500' },
             { label: 'Wishlisted', value: wishlist.length, color: 'text-yellow-500' },
             { label: 'Market Value', value: marketValue > 0 ? formatPrice(marketValue) : '—', color: 'text-gold' },
           ].map((stat) => (
@@ -99,9 +88,9 @@ async function CollectionContent({ searchParams }: { searchParams: Promise<{ wel
         </div>
 
         {/* Market value chart */}
-        {chartSales.length > 0 && (
+        {ownedFigureIds.length > 0 && (
           <div className="bg-card border border-border rounded-xl p-5 mb-10 shadow-md">
-            <PriceChart sales={chartSales} label="Collection Value" />
+            <PriceChart sales={chartSales} label="Collection Value" mode="value" />
           </div>
         )}
 
@@ -123,7 +112,7 @@ async function CollectionContent({ searchParams }: { searchParams: Promise<{ wel
             </div>
           </div>
         ) : (
-          <CollectionGrid owned={owned} wishlist={wishlist} priceByFigure={priceByFigure} />
+          <CollectionGrid owned={owned} wishlist={wishlist} forSale={forSale} priceByFigure={priceByFigure} />
         )}
       </div>
     </div>

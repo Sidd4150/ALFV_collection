@@ -31,7 +31,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const classes = cn(baseStyles, variantStyles[variant], sizeStyles[size], className)
 
     if (asChild && React.isValidElement(children)) {
+      // Forward the ref without reading it; cloneElement is a prop composition API.
+      // eslint-disable-next-line react-hooks/refs
       return React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+        ...props,
         className: cn(classes, (children as React.ReactElement<{ className?: string }>).props.className),
         ref,
       })

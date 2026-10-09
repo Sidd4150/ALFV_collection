@@ -1,5 +1,6 @@
 'use client'
 
+import { safeRedirect } from '@/lib/redirect'
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -10,7 +11,7 @@ import { Input } from '@/components/ui/input'
 function SignupForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('redirectTo') ?? '/collection'
+  const redirectTo = safeRedirect(searchParams.get('redirectTo'), '/collection')
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -31,7 +32,7 @@ function SignupForm() {
       password,
       options: {
         data: { username },
-        emailRedirectTo: `${window.location.origin}/auth/callback?redirectTo=${redirectTo}`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`,
       },
     })
 
@@ -117,7 +118,7 @@ function SignupForm() {
 
         <p className="text-center text-sm text-muted-foreground mt-4">
           Already have an account?{' '}
-          <Link href={`/auth/login${redirectTo !== '/collection' ? `?redirectTo=${redirectTo}` : ''}`} className="hover:underline font-medium text-brand">
+          <Link href={`/auth/login${redirectTo !== '/collection' ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''}`} className="hover:underline font-medium text-brand">
             Sign in
           </Link>
         </p>

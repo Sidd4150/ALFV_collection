@@ -1,18 +1,10 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/auth'
 import { supabaseAdmin, BUCKET, ensureBucket } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 
-async function requireAdmin() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Not authenticated')
-
-  const adminEmail = process.env.ADMIN_EMAIL
-  if (!adminEmail || user.email !== adminEmail) throw new Error('Not authorized')
-}
 
 export async function uploadFigureImage(figureId: string, formData: FormData) {
   await requireAdmin()

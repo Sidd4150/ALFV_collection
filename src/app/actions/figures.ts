@@ -5,7 +5,6 @@ import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/auth'
 import { toSlug } from '@/lib/utils'
 import { fetchEbayPrices } from '@/app/actions/prices'
-import * as cheerio from 'cheerio'
 
 export async function createFigure(formData: FormData) {
   await requireAdmin()

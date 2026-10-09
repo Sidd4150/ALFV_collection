@@ -34,3 +34,19 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Database migrations and verification
+
+Use `npx prisma migrate deploy` to provision a fresh database or upgrade a database
+that matches the committed migration history. The `20260929000000_complete_schema`
+migration supplies previously missing tables and columns. If an existing database
+was changed using `prisma db push`, compare its schema first and reconcile the
+migration history; do not blindly apply or mark the migration as completed.
+
+Run `npm test`, `npm run lint`, and `npx tsc --noEmit` before deployment.
+The redirect guard follows the [Next.js navigation guidance](https://nextjs.org/docs/15/app/api-reference/functions/use-router).
+
+Account deletion rolls back application-data deletion when Supabase returns an
+error. The two services do not share a distributed transaction: if Supabase deletes
+the identity but the database commit then fails, support must reconcile the remaining
+application record using the server error log.

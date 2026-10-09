@@ -7,15 +7,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-export function CatalogFilters({
-  characters,
-  arcs,
-  years,
-}: {
+type Props = {
   characters: string[]
   arcs: string[]
   years: number[]
-}) {
+}
+
+export function CatalogFilters(props: Props) {
+  const searchParams = useSearchParams()
+  return <CatalogFilterControls key={searchParams.toString()} {...props} />
+}
+
+function CatalogFilterControls({ characters, arcs, years }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -23,6 +26,7 @@ export function CatalogFilters({
 
   const updateFilter = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString())
+    params.delete('page')
     if (!value || value === 'all') {
       params.delete(key)
     } else {
@@ -34,6 +38,7 @@ export function CatalogFilters({
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     const params = new URLSearchParams(searchParams.toString())
+    params.delete('page')
     if (search.trim()) {
       params.set('search', search.trim())
     } else {
@@ -47,7 +52,7 @@ export function CatalogFilters({
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/50 mb-2">Sort By</p>
         <Select
-          defaultValue={searchParams.get('sort') ?? 'date-desc'}
+          value={searchParams.get('sort') ?? 'date-desc'}
           onValueChange={(v) => updateFilter('sort', v === 'date-desc' ? null : v)}
         >
           <SelectTrigger className="text-sm w-full">
@@ -67,7 +72,7 @@ export function CatalogFilters({
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/50 mb-2">Character</p>
         <Select
-          defaultValue={searchParams.get('character') ?? 'all'}
+          value={searchParams.get('character') ?? 'all'}
           onValueChange={(v) => updateFilter('character', v)}
         >
           <SelectTrigger className="text-sm w-full">
@@ -85,7 +90,7 @@ export function CatalogFilters({
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/50 mb-2">Story Arc</p>
         <Select
-          defaultValue={searchParams.get('arc') ?? 'all'}
+          value={searchParams.get('arc') ?? 'all'}
           onValueChange={(v) => updateFilter('arc', v)}
         >
           <SelectTrigger className="text-sm w-full">
@@ -103,7 +108,7 @@ export function CatalogFilters({
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/50 mb-2">Type</p>
         <Select
-          defaultValue={searchParams.get('thirdParty') ?? 'all'}
+          value={searchParams.get('thirdParty') ?? 'all'}
           onValueChange={(v) => updateFilter('thirdParty', v)}
         >
           <SelectTrigger className="text-sm w-full">
@@ -120,7 +125,7 @@ export function CatalogFilters({
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/50 mb-2">Release Year</p>
         <Select
-          defaultValue={searchParams.get('year') ?? 'all'}
+          value={searchParams.get('year') ?? 'all'}
           onValueChange={(v) => updateFilter('year', v)}
         >
           <SelectTrigger className="text-sm w-full">

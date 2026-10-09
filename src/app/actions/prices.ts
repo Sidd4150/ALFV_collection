@@ -2,7 +2,7 @@
 
 import { ApifyClient } from 'apify-client'
 import { prisma } from '@/lib/prisma'
-import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { computeMarketPrice } from '@/lib/pricing'
 
@@ -16,13 +16,6 @@ async function saveSnapshot(figureId: string) {
   await prisma.figureSnapshot.create({ data: { figureId, marketPrice } })
 }
 
-async function requireAdmin() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Not authenticated')
-  const adminEmail = process.env.ADMIN_EMAIL
-  if (!adminEmail || user.email !== adminEmail) throw new Error('Not authorized')
-}
 
 export async function fetchEbayPrices(figureId: string, count = 3): Promise<{ imported: number; skipped: number }> {
   await requireAdmin()

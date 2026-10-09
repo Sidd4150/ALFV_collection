@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { redirect } from 'next/navigation'
 
 export async function getSessionUser() {
   const supabase = await createClient()
@@ -23,7 +22,7 @@ export async function isAdmin() {
     select: { isAdmin: true }
   })
   
-  return dbUser?.isAdmin || user.email === process.env.ADMIN_EMAIL
+  return dbUser?.isAdmin || Boolean(process.env.ADMIN_EMAIL && user.email === process.env.ADMIN_EMAIL)
 }
 
 export async function requireAdmin() {
@@ -34,7 +33,7 @@ export async function requireAdmin() {
     select: { isAdmin: true }
   })
 
-  const isExplicitAdmin = dbUser?.isAdmin || user.email === process.env.ADMIN_EMAIL
+  const isExplicitAdmin = dbUser?.isAdmin || Boolean(process.env.ADMIN_EMAIL && user.email === process.env.ADMIN_EMAIL)
   
   if (!isExplicitAdmin) {
     throw new Error('Not authorized')

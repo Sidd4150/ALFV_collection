@@ -44,33 +44,36 @@ export async function submitFigure(formData: FormData) {
 export async function approveSubmission(id: string) {
   await requireAdmin()
 
-  const sub = await prisma.figureSubmission.findUniqueOrThrow({ where: { id } })
+  await prisma.$transaction(async (tx) => {
+    const claimed = await tx.figureSubmission.updateMany({ where: { id, status: 'PENDING' }, data: { status: 'APPROVED' } })
+    if (claimed.count === 0) return
+    const sub = await tx.figureSubmission.findUniqueOrThrow({ where: { id } })
 
-  let slug = toSlug(sub.name)
-  const existing = await prisma.figure.findUnique({ where: { slug } })
-  if (existing) slug = `${slug}-${Date.now()}`
+    let slug = toSlug(sub.name)
+    const existing = await tx.figure.findUnique({ where: { slug } })
+    if (existing) slug = `${slug}-${sub.id}`
 
-  await prisma.figure.create({
-    data: {
-      slug,
-      name: sub.name,
-      character: sub.character,
-      series: sub.series,
-      arc: sub.arc,
-      releaseDate: sub.releaseDate ? new Date(sub.releaseDate) : null,
-      msrp: sub.msrp,
-      msrpJpy: sub.msrpJpy,
-      janCode: sub.janCode,
-      version: sub.version,
-      description: sub.description,
-      isWebExclusive: sub.isWebExclusive,
-      isRerelease: sub.isRerelease,
-      isThirdParty: sub.isThirdParty,
-      accessories: sub.accessories,
-    },
+    await tx.figure.create({
+      data: {
+        slug,
+        name: sub.name,
+        character: sub.character,
+        series: sub.series,
+        arc: sub.arc,
+        releaseDate: sub.releaseDate ? new Date(sub.releaseDate) : null,
+        msrp: sub.msrp,
+        msrpJpy: sub.msrpJpy,
+        janCode: sub.janCode,
+        version: sub.version,
+        description: sub.description,
+        isWebExclusive: sub.isWebExclusive,
+        isRerelease: sub.isRerelease,
+        isThirdParty: sub.isThirdParty,
+        accessories: sub.accessories,
+      },
+    })
+
   })
-
-  await prisma.figureSubmission.update({ where: { id }, data: { status: 'APPROVED' } })
 
   revalidatePath('/admin')
   revalidatePath('/')
@@ -78,6 +81,6 @@ export async function approveSubmission(id: string) {
 
 export async function rejectSubmission(id: string) {
   await requireAdmin()
-  await prisma.figureSubmission.update({ where: { id }, data: { status: 'REJECTED' } })
+  await prisma.figureSubmission.updateMany({ where: { id, status: 'PENDING' }, data: { status: 'REJECTED' } })
   revalidatePath('/admin')
 }

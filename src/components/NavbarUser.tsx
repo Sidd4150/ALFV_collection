@@ -24,7 +24,7 @@ export function NavbarUser() {
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [supabase.auth])
 
   async function handleSignOut() {
     await supabase.auth.signOut()

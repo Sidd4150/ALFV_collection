@@ -10,11 +10,13 @@ import { batchRemoveFromCollection } from '@/app/actions/collection'
 
 const STATUS_LABELS = {
   OWNED: 'Owned',
+  FOR_SALE: 'For Sale',
   WISHLIST: 'Wishlisted',
 } as const
 
 const STATUS_COLORS = {
   OWNED: 'bg-green-500 text-white',
+  FOR_SALE: 'bg-blue-500 text-white',
   WISHLIST: 'bg-yellow-500 text-white',
 } as const
 
@@ -40,10 +42,11 @@ export type CollectionEntry = {
 interface Props {
   owned: CollectionEntry[]
   wishlist: CollectionEntry[]
+  forSale: CollectionEntry[]
   priceByFigure: Record<string, number>
 }
 
-export function CollectionGrid({ owned, wishlist, priceByFigure }: Props) {
+export function CollectionGrid({ owned, wishlist, forSale, priceByFigure }: Props) {
   const [selectMode, setSelectMode] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [isPending, startTransition] = useTransition()
@@ -77,93 +80,39 @@ export function CollectionGrid({ owned, wishlist, priceByFigure }: Props) {
 
   return (
     <>
-      {/* Owned */}
-      {owned.length > 0 && (
-        <section className="mb-10">
+      {[
+        { label: 'Owned', entries: owned },
+        { label: 'For Sale', entries: forSale },
+        { label: 'Wishlist', entries: wishlist },
+      ].filter((group) => group.entries.length > 0).map((group, index) => (
+        <section key={group.label} className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-4">
-              <h2 className="font-display text-3xl tracking-wide">
-                Owned <span className="text-muted-foreground/50 font-display text-xl">({owned.length})</span>
-              </h2>
-              <Link href="/submit" className="inline-flex items-center gap-1.5 rounded-lg border border-purple-900/40 bg-purple-900/10 px-3 py-1.5 text-xs font-semibold text-purple-900 transition-all hover:bg-purple-900/20 hover:border-purple-900/60 dark:text-purple-200 dark:border-purple-300/40 dark:bg-purple-400/15 dark:hover:bg-purple-400/25 hidden sm:inline-flex">
-                Don&apos;t see your figure? Submit it →
-              </Link>
-            </div>
-            {selectMode ? (
+            <h2 className="font-display text-3xl tracking-wide">
+              {group.label} <span className="text-muted-foreground/50 font-display text-xl">({group.entries.length})</span>
+            </h2>
+            {index === 0 && (
               <button
-                onClick={exitSelectMode}
-                className="text-xs font-mono text-muted-foreground/60 hover:text-muted-foreground transition-colors px-3 py-1.5 border border-border rounded-md"
+                onClick={selectMode ? exitSelectMode : () => setSelectMode(true)}
+                className="text-xs font-mono text-muted-foreground/60 px-3 py-1.5 border border-border rounded-md"
               >
-                Cancel
-              </button>
-            ) : (
-              <button
-                onClick={() => setSelectMode(true)}
-                className="text-xs font-mono text-muted-foreground/50 hover:text-muted-foreground transition-colors px-3 py-1.5 border border-border rounded-md"
-              >
-                Select Multiple
+                {selectMode ? 'Cancel' : 'Select Multiple'}
               </button>
             )}
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
-            {owned.map((entry) => (
-              <CollectionCard
-                key={entry.id}
-                entry={entry}
+            {group.entries.map((entry) => (
+              <CollectionCard key={entry.id} entry={entry}
                 marketPrice={priceByFigure[entry.figureId] ?? null}
-                selectMode={selectMode}
-                isSelected={selected.has(entry.figureId)}
-                onToggle={() => toggle(entry.figureId)}
-              />
+                selectMode={selectMode} isSelected={selected.has(entry.figureId)}
+                onToggle={() => toggle(entry.figureId)} />
             ))}
           </div>
         </section>
-      )}
+      ))}
 
-      {/* Wishlist */}
-      {wishlist.length > 0 && (
-        <section>
-          {!owned.length && (
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-3xl tracking-wide">
-                Wishlist <span className="text-muted-foreground/50 font-display text-xl">({wishlist.length})</span>
-              </h2>
-              {selectMode ? (
-                <button
-                  onClick={exitSelectMode}
-                  className="text-xs font-mono text-muted-foreground/60 hover:text-muted-foreground transition-colors px-3 py-1.5 border border-border rounded-md"
-                >
-                  Cancel
-                </button>
-              ) : (
-                <button
-                  onClick={() => setSelectMode(true)}
-                  className="text-xs font-mono text-muted-foreground/50 hover:text-muted-foreground transition-colors px-3 py-1.5 border border-border rounded-md"
-                >
-                  Select Multiple
-                </button>
-              )}
-            </div>
-          )}
-          {owned.length > 0 && (
-            <h2 className="font-display text-3xl tracking-wide mb-4">
-              Wishlist <span className="text-muted-foreground/50 font-display text-xl">({wishlist.length})</span>
-            </h2>
-          )}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
-            {wishlist.map((entry) => (
-              <CollectionCard
-                key={entry.id}
-                entry={entry}
-                marketPrice={priceByFigure[entry.figureId] ?? null}
-                selectMode={selectMode}
-                isSelected={selected.has(entry.figureId)}
-                onToggle={() => toggle(entry.figureId)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+      <Link href="/submit" className="inline-block mb-6 text-sm text-brand hover:underline">
+        Don&apos;t see your figure? Submit it →
+      </Link>
 
       {/* Sticky remove bar */}
       {(selected.size > 0 || done) && (

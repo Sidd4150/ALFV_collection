@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Your saved AWS SAA-C03 practice exam scores and missed questions.">
+  <title>Practice Statistics · Cloud Architect Practice Desk</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="stats.css">
+  <script type="module" src="stats.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Cloud Architect Practice Desk home">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span>Cloud Architect <span class="brand-light">Practice Desk</span></span>
+    </a>
+    <a class="header-badge stats-back" href="./">BACK TO PRACTICE</a>
+  </header>
+  <main class="shell stats-screen">
+    <p class="eyebrow muted">YOUR LOCAL STUDY HISTORY</p>
+    <h1 class="stats-title">Practice statistics</h1>
+    <p class="stats-intro">Scores and missed questions saved in this browser on this device.</p>
+    <section class="stats-summary" aria-label="Score summary">
+      <article class="stat-card"><span class="stat-label">EXAMS COMPLETED</span><strong id="attempt-count">0</strong></article>
+      <article class="stat-card"><span class="stat-label">AVERAGE SCORE</span><strong id="average-score">—</strong></article>
+      <article class="stat-card"><span class="stat-label">BEST SCORE</span><strong id="best-score">—</strong></article>
+    </section>
+    <section class="history-section" aria-labelledby="history-title">
+      <div class="history-heading"><h2 id="history-title">Exam history</h2><button id="clear-history" class="text-button" type="button">Clear history</button></div>
+      <div id="history-list" class="history-list"></div>
+      <p id="empty-history" class="empty-history hidden">No completed exams yet. Finish a practice round and your results will appear here.</p>
+    </section>
+    <p class="privacy-note stats-privacy"><span class="privacy-icon" aria-hidden="true">↳</span><span>Your history is stored in this browser’s local storage. It is not uploaded or shared, and clearing browser data will remove it.</span></p>
+  </main>
+</body>
+</html>

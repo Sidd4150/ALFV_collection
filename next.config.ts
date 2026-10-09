@@ -5,6 +5,7 @@ const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
   : 'cqgbotcjljabalonlczv.supabase.co';
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -13,7 +14,6 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '10mb',
     },
   },
-  cacheComponents: true,
   skipMiddlewareUrlNormalize: true,
   skipTrailingSlashRedirect: true,
   serverExternalPackages: ['apify-client'],

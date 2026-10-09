@@ -6,13 +6,16 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 export function DeleteAccountButton() {
+  const [error, setError] = useState('')
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState('')
   const [isPending, startTransition] = useTransition()
 
   function handleDelete() {
     startTransition(async () => {
-      await deleteAccount()
+      setError('')
+      const result = await deleteAccount()
+      if (result?.error) setError(result.error)
     })
   }
 
@@ -31,6 +34,7 @@ export function DeleteAccountButton() {
 
   return (
     <div className="space-y-3">
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <p className="text-sm text-muted-foreground">
         Type <span className="font-mono font-bold text-foreground">DELETE</span> to confirm. This is permanent and cannot be undone.
       </p>

@@ -1,5 +1,6 @@
 'use client'
 
+import { safeRedirect } from '@/lib/redirect'
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -10,7 +11,7 @@ import { Input } from '@/components/ui/input'
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('redirectTo') ?? '/'
+  const redirectTo = safeRedirect(searchParams.get('redirectTo'), '/')
   const confirmError = searchParams.get('error') === 'confirmation_failed'
 
   const [email, setEmail] = useState('')
@@ -85,7 +86,7 @@ function LoginForm() {
 
       <p className="text-center text-sm text-muted-foreground mt-4">
         No account?{' '}
-        <Link href={`/auth/signup${redirectTo !== '/' ? `?redirectTo=${redirectTo}` : ''}`} className="hover:underline font-medium text-brand" >
+        <Link href={`/auth/signup${redirectTo !== '/' ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''}`} className="hover:underline font-medium text-brand" >
           Sign up
         </Link>
       </p>
