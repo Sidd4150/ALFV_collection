@@ -121,6 +121,10 @@ export function AddFigureForm() {
             <Input name="arc" placeholder="Cell Saga" />
           </div>
           <div>
+            <label htmlFor="new-figure-brand" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Third-party brand</label>
+            <Input id="new-figure-brand" name="brand" placeholder="Demoniacal Fit" />
+          </div>
+          <div>
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Release Date</label>
             <Input name="releaseDate" type="month" />
           </div>

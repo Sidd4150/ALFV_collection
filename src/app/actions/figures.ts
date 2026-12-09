@@ -17,6 +17,7 @@ export async function createFigure(formData: FormData) {
   const isWebExclusive = formData.get('isWebExclusive') === 'true'
   const isRerelease = formData.get('isRerelease') === 'true'
   const isThirdParty = formData.get('isThirdParty') === 'true'
+  const brand = isThirdParty ? (formData.get('brand') as string | null)?.trim() || null : null
   const accessories = formData.getAll('accessories').map((a) => (a as string).trim()).filter(Boolean)
 
   if (!name || !character || !series) {
@@ -43,6 +44,7 @@ export async function createFigure(formData: FormData) {
       isWebExclusive,
       isRerelease,
       isThirdParty,
+      brand,
       accessories,
       images: [],
     },
@@ -65,6 +67,8 @@ export async function updateFigure(id: string, formData: FormData) {
   const isWebExclusive = formData.get('isWebExclusive') === 'true'
   const isRerelease = formData.get('isRerelease') === 'true'
   const isThirdParty = formData.get('isThirdParty') === 'true'
+  const brandValue = formData.get('brand')
+  const brand = isThirdParty && typeof brandValue === 'string' ? brandValue.trim() || null : undefined
 
   if (!name || !character || !series) {
     throw new Error('Name, character, and series are required.')
@@ -85,6 +89,7 @@ export async function updateFigure(id: string, formData: FormData) {
       isWebExclusive,
       isRerelease,
       isThirdParty,
+      brand: isThirdParty ? brand : null,
     },
   })
 

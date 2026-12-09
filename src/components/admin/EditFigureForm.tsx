@@ -13,6 +13,7 @@ type FigureData = {
   name: string
   character: string
   series: string
+  brand: string | null
   arc: string | null
   releaseDate: string | null
   msrp: number | null
@@ -86,6 +87,10 @@ export function EditFigureForm({ figure }: { figure: FigureData }) {
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Arc</label>
                 <Input name="arc" defaultValue={figure.arc ?? ''} />
+              </div>
+              <div>
+                <label htmlFor={`figure-brand-${figure.id}`} className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Third-party brand</label>
+                <Input id={`figure-brand-${figure.id}`} name="brand" defaultValue={figure.brand ?? ''} />
               </div>
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Release Date</label>

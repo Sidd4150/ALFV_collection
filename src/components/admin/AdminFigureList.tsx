@@ -15,6 +15,7 @@ type Figure = {
   slug: string
   images: string[]
   series: string
+  brand: string | null
   arc: string | null
   releaseDate: string | null
   msrp: number | null

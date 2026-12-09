@@ -27,6 +27,7 @@ async function AdminContent() {
         slug: true,
         images: true,
         series: true,
+        brand: true,
         arc: true,
         releaseDate: true,
         msrp: true,

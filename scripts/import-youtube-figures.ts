@@ -97,7 +97,7 @@ async function main() {
       character: fig.character,
       series: fig.series,
       isThirdParty: fig.isThirdParty,
-      brand: undefined, // no brand field on Figure model — stored in name/character
+      brand: fig.isThirdParty && !/^(unknown|bootleg)$/i.test(fig.brand) ? fig.brand : null,
       accessories: [] as string[],
       images: [] as string[],
     }
