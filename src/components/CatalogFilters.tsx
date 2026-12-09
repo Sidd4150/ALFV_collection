@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 type Props = {
   characters: string[]
   arcs: string[]
+  brands: string[]
   years: number[]
 }
 
@@ -18,11 +19,13 @@ export function CatalogFilters(props: Props) {
   return <CatalogFilterControls key={searchParams.toString()} {...props} />
 }
 
-function CatalogFilterControls({ characters, arcs, years }: Props) {
+function CatalogFilterControls({ characters, arcs, brands, years }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [search, setSearch] = useState(searchParams.get('search') ?? '')
+  const brand = searchParams.get('brand')
+  const type = searchParams.get('thirdParty') ?? (brand ? 'true' : 'all')
 
   const updateFilter = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -32,6 +35,8 @@ function CatalogFilterControls({ characters, arcs, years }: Props) {
     } else {
       params.set(key, value)
     }
+    if (key === 'thirdParty' && value !== 'true') params.delete('brand')
+    if (key === 'brand' && value && value !== 'all') params.set('thirdParty', 'true')
     router.push(`/?${params.toString()}`)
   }
 
@@ -108,7 +113,7 @@ function CatalogFilterControls({ characters, arcs, years }: Props) {
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/50 mb-2">Type</p>
         <Select
-          value={searchParams.get('thirdParty') ?? 'all'}
+          value={type}
           onValueChange={(v) => updateFilter('thirdParty', v)}
         >
           <SelectTrigger className="text-sm w-full">
@@ -121,6 +126,24 @@ function CatalogFilterControls({ characters, arcs, years }: Props) {
           </SelectContent>
         </Select>
       </div>
+
+      {type !== 'false' && brands.length > 0 && (
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/50 mb-2">Third-party brand</p>
+          <Select
+            value={brands.find((name) => name.toLowerCase() === brand?.toLowerCase()) ?? 'all'}
+            onValueChange={(value) => updateFilter('brand', value)}
+          >
+            <SelectTrigger className="text-sm w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent label="Third-party brand">
+              <SelectItem value="all">All Brands</SelectItem>
+              {brands.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div>
         <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/50 mb-2">Release Year</p>

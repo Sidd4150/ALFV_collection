@@ -12,11 +12,12 @@ export function TypeToggle({
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const current = searchParams.get('thirdParty')
+  const current = searchParams.get('thirdParty') ?? (searchParams.get('brand') ? 'true' : null)
 
   const toggle = (value: 'false' | 'true') => {
     const params = new URLSearchParams(searchParams.toString())
     params.delete('page')
+    if (value === 'false' || current === value) params.delete('brand')
     if (current === value) {
       params.delete('thirdParty')
     } else {

@@ -4,24 +4,27 @@ import { CatalogGrid } from '@/components/CatalogGrid'
 import { CatalogFilters } from '@/components/CatalogFilters'
 import { CatalogPagination } from '@/components/CatalogPagination'
 import { TypeToggle } from '@/components/TypeToggle'
-import type { Figure } from '@/generated/prisma'
+import type { Figure, Prisma } from '@/generated/prisma'
 import { computeMarketPrice } from '@/lib/pricing'
 
 const PAGE_SIZE = 50
 
-type Params = { character?: string; arc?: string; exclusive?: string; year?: string; sort?: string; search?: string; thirdParty?: string; page?: string }
+type Params = { character?: string; arc?: string; brand?: string; exclusive?: string; year?: string; sort?: string; search?: string; thirdParty?: string; page?: string }
 
 async function CatalogContent({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
   const page = Math.max(1, parseInt(params.page ?? '1') || 1)
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const where: any = {}
+  const where: Prisma.FigureWhereInput = {}
   if (params.character) where.character = params.character
   if (params.arc) where.arc = params.arc
   if (params.exclusive === 'true') where.isWebExclusive = true
   if (params.thirdParty === 'true') where.isThirdParty = true
   if (params.thirdParty === 'false') where.isThirdParty = false
+  if (typeof params.brand === 'string' && params.brand.trim() && params.thirdParty !== 'false') {
+    where.isThirdParty = true
+    where.brand = { equals: params.brand.trim(), mode: 'insensitive' }
+  }
   if (params.year) {
     const y = parseInt(params.year)
     where.releaseDate = {
@@ -44,12 +47,18 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<Params> 
     params.sort === 'date-asc' ? { releaseDate: 'asc' as const } :
     { releaseDate: 'desc' as const }
 
-  const [characters, arcs, datesWithYear, officialFig, thirdPartyFig] = await Promise.all([
+  const [characters, arcs, datesWithYear, officialFig, thirdPartyFig, brands] = await Promise.all([
     prisma.figure.findMany({ select: { character: true }, distinct: ['character'], orderBy: { character: 'asc' } }),
     prisma.figure.findMany({ select: { arc: true }, distinct: ['arc'], orderBy: { arc: 'asc' } }),
     prisma.figure.findMany({ select: { releaseDate: true }, where: { releaseDate: { not: null } } }),
     prisma.figure.findFirst({ where: { name: { contains: 'Toyotarou', mode: 'insensitive' }, isThirdParty: false }, select: { images: true } }),
     prisma.figure.findFirst({ where: { name: { contains: 'Air', mode: 'insensitive' }, isThirdParty: true, character: { contains: 'vegeta', mode: 'insensitive' } }, select: { images: true } }),
+    prisma.figure.findMany({
+      where: { isThirdParty: true, brand: { not: null } },
+      select: { brand: true },
+      distinct: ['brand'],
+      orderBy: { brand: 'asc' },
+    }),
   ])
   const officialImage = officialFig?.images[0]
   const thirdPartyImage = thirdPartyFig?.images[0]
@@ -89,7 +98,7 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<Params> 
   // Build searchParams record for pagination links (omit 'page')
   const linkParams: Record<string, string> = {}
   for (const [k, v] of Object.entries(params)) {
-    if (k !== 'page' && v != null) linkParams[k] = v
+    if (k !== 'page' && typeof v === 'string') linkParams[k] = v
   }
 
   return (
@@ -107,6 +116,7 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<Params> 
         <CatalogFilters
           characters={characters.map((c: { character: string }) => c.character)}
           arcs={arcs.map((a: { arc: string | null }) => a.arc).filter((arc): arc is string => arc !== null)}
+          brands={brands.flatMap(({ brand }) => brand ? [brand] : [])}
           years={years}
         />
         <div className="flex-1">

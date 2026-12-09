@@ -51,7 +51,7 @@ function SelectValue({ placeholder }: { placeholder?: string; className?: string
   return null
 }
 
-function SelectContent({ children }: { children: React.ReactNode }) {
+function SelectContent({ children, label }: { children: React.ReactNode; label?: string }) {
   const ctx = React.useContext(SelectContext)!
 
   const items: { value: string; label: string }[] = []
@@ -67,6 +67,7 @@ function SelectContent({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative">
       <select
+        aria-label={label}
         value={ctx.value}
         onChange={(e) => ctx.onChange(e.target.value)}
         className="h-8 w-full appearance-none rounded-lg border border-input bg-transparent pl-2.5 pr-8 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
