@@ -13,6 +13,7 @@ model Figure {
   name           String
   character      String
   series         String
+  brand          String?
   arc            String?
   releaseDate    DateTime?
   msrp           Float?
@@ -31,6 +32,8 @@ model Figure {
   collections UserCollection[]
   priceSales  PriceSale[]
   snapshots   FigureSnapshot[]
+
+  @@index([isThirdParty, brand])
 }
 
 model User {
